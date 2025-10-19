@@ -4,19 +4,18 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import DashboardLayout from "../../../components/layout/DashboardLayout";
 import Modal from "../../../components/common/Modal";
-import { FaPaperPlane, FaReply, FaSearch, FaDownload } from "react-icons/fa";
+import { FaPaperPlane, FaSearch, FaDownload } from "react-icons/fa";
+// import axios from "axios"; // for future integration
 
 const LS_KEY = "lms_feedback_threads";
-function nowIso() {
-  return new Date().toISOString();
-}
-function formatDate(iso) {
+const nowIso = () => new Date().toISOString();
+const formatDate = (iso) => {
   try {
     return new Date(iso).toLocaleString();
   } catch {
     return iso;
   }
-}
+};
 
 export default function ParentFeedback() {
   const navigate = useNavigate();
@@ -49,6 +48,7 @@ export default function ParentFeedback() {
     localStorage.setItem(LS_KEY, JSON.stringify(next));
   };
 
+  // ✅ fixed typo here
   const myThreads = useMemo(() => {
     if (!parent) return [];
     return threads.filter(
@@ -56,7 +56,7 @@ export default function ParentFeedback() {
         t.participant?.id === parent.id ||
         t.participant?.name
           ?.toLowerCase()
-          .includes(parent.name?.toLowerCase() ?? "")
+          .includes(parent.name?.toLowerCase?.() ?? "")
     );
   }, [threads, parent]);
 
@@ -129,53 +129,55 @@ export default function ParentFeedback() {
   return (
     <DashboardLayout user={parent}>
       <div className="relative w-full min-h-screen p-6 text-white">
+        {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">✉️ Parent Feedback</h1>
+            <h1 className="text-2xl font-bold">📩 Parent Feedback</h1>
             <p className="text-sm text-gray-300">
-              Send messages to teachers and view replies.
+              Communicate with teachers — send feedback or view replies.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center bg-white/6 border border-white/10 rounded-xl px-3 py-2 gap-2 w-[360px]">
+            <div className="flex items-center bg-white/10 border border-white/20 rounded-xl px-3 py-2 gap-2 w-[340px]">
               <FaSearch className="text-gray-300" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search your messages..."
+                placeholder="Search feedback..."
                 className="bg-transparent outline-none text-sm w-full"
               />
             </div>
 
             <button
               onClick={() => setShowCompose(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 rounded-xl hover:bg-indigo-700"
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 rounded-xl hover:bg-indigo-700 transition"
             >
-              <FaPaperPlane /> New Message
+              <FaPaperPlane /> New Feedback
             </button>
           </div>
         </div>
 
+        {/* Feedback Threads & Messages */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Sidebar Thread List */}
-          <div className="col-span-1 bg-white/6 border border-white/10 rounded-2xl overflow-auto max-h-[60vh]">
+          {/* Threads list */}
+          <div className="col-span-1 bg-white/10 border border-white/20 rounded-2xl overflow-auto max-h-[65vh]">
             {searchFiltered.length === 0 && (
               <div className="p-4 text-gray-400">
-                No conversations yet. Start by sending a message.
+                No messages yet. Send a new feedback.
               </div>
             )}
             {searchFiltered.map((t) => (
               <motion.div
                 key={t.id}
                 whileHover={{ scale: 1.01 }}
-                className={`p-4 border-b border-white/8 cursor-pointer ${
+                className={`p-4 border-b border-white/10 cursor-pointer ${
                   t.unread ? "bg-white/5" : ""
                 }`}
                 onClick={() => open(t)}
               >
                 <div className="font-semibold">{t.subject}</div>
-                <div className="text-xs text-gray-300">
+                <div className="text-xs text-gray-400">
                   {formatDate(t.createdAt)}
                 </div>
                 <div className="text-xs text-gray-400 mt-2 line-clamp-2">
@@ -185,11 +187,11 @@ export default function ParentFeedback() {
             ))}
           </div>
 
-          {/* Message View */}
-          <div className="col-span-2 bg-white/6 border border-white/10 rounded-2xl p-4 shadow-lg">
+          {/* Chat area */}
+          <div className="col-span-2 bg-white/10 border border-white/20 rounded-2xl p-4">
             {!openThread && (
-              <div className="text-gray-400 p-12">
-                Select a conversation to view messages, or create a new one.
+              <div className="text-gray-400 p-12 text-center">
+                Select a feedback thread or create a new one.
               </div>
             )}
 
@@ -197,9 +199,13 @@ export default function ParentFeedback() {
               (() => {
                 const thread = threads.find((x) => x.id === openThread);
                 if (!thread)
-                  return <div className="text-gray-400">Thread not found.</div>;
+                  return (
+                    <div className="text-gray-400 p-12 text-center">
+                      Thread not found.
+                    </div>
+                  );
                 return (
-                  <div className="flex flex-col h-[60vh]">
+                  <div className="flex flex-col h-[65vh]">
                     <div className="flex items-center justify-between mb-3">
                       <div>
                         <div className="text-lg font-semibold">
@@ -210,24 +216,23 @@ export default function ParentFeedback() {
                           {formatDate(thread.createdAt)}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => alert("📥 Export coming soon")}
-                          className="px-3 py-1 bg-white/5 rounded-md text-sm"
-                        >
-                          Export
-                        </button>
-                      </div>
+                      <button
+                        onClick={() => {}}
+                        className="px-3 py-1 bg-white/10 rounded-md text-sm"
+                      >
+                        Export
+                      </button>
                     </div>
 
-                    <div className="flex-1 overflow-auto space-y-3 p-3 bg-transparent rounded-md border border-white/6">
+                    {/* Message list */}
+                    <div className="flex-1 overflow-auto space-y-3 p-3 border border-white/10 rounded-lg">
                       {thread.messages.map((m) => (
                         <div
                           key={m.id}
-                          className={`p-3 rounded-lg ${
+                          className={`p-3 rounded-lg max-w-[80%] ${
                             m.from === "parent"
-                              ? "bg-indigo-700/30 self-end text-right"
-                              : "bg-white/5 self-start text-left"
+                              ? "ml-auto bg-indigo-700/30 text-right"
+                              : "mr-auto bg-white/5 text-left"
                           }`}
                         >
                           <div className="text-xs text-gray-300">
@@ -235,18 +240,14 @@ export default function ParentFeedback() {
                           </div>
                           <div className="mt-1">{m.text}</div>
                           {m.attachments?.length > 0 && (
-                            <div className="mt-2">
+                            <div className="mt-2 space-y-1">
                               {m.attachments.map((a, i) => (
                                 <div
                                   key={i}
                                   className="text-xs text-gray-300 flex items-center gap-2"
                                 >
                                   <FaDownload />{" "}
-                                  <a
-                                    href={a.url}
-                                    onClick={(e) => e.preventDefault()}
-                                    className="underline"
-                                  >
+                                  <a href={a.url} className="underline">
                                     {a.name}
                                   </a>
                                 </div>
@@ -257,6 +258,7 @@ export default function ParentFeedback() {
                       ))}
                     </div>
 
+                    {/* Reply box */}
                     <div className="mt-3 border-t border-white/10 pt-3">
                       <ParentReplyBox
                         onSend={(text) => sendMessage(thread.id, text)}
@@ -272,7 +274,7 @@ export default function ParentFeedback() {
         <Modal
           isOpen={showCompose}
           onClose={() => setShowCompose(false)}
-          title="Send Message to Teacher"
+          title="Send Feedback to Teacher"
         >
           <form onSubmit={handleCompose} className="space-y-4">
             <div>
@@ -335,10 +337,13 @@ function ParentReplyBox({ onSend }) {
       <input
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Write a message..."
+        placeholder="Write your message..."
         className="flex-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white"
       />
-      <button type="submit" className="px-4 py-2 bg-indigo-600 rounded-lg">
+      <button
+        type="submit"
+        className="px-4 py-2 bg-indigo-600 rounded-lg hover:bg-indigo-700"
+      >
         Send
       </button>
     </form>
